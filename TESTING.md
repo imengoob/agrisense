@@ -113,4 +113,4 @@ More pages at each size are in [docs/evidence](docs/evidence).
 
 ## Where these results come from
 
-All results above were produced on the machine described in the load test. It had no access to Docker Hub, so the containers were built there on equivalent local base images (Ubuntu 24.04 with Node 22, nginx, and MySQL 8.0.46 instead of 8.4). The pipeline uses the official images.
+All results above were produced on the machine described in the load test. It had no access to Docker Hub, so the containers were built there on equivalent local base images (Ubuntu 24.04 with Node 22, nginx, and MySQL 8.0.46 instead of 8.4). The pipeline uses the official images: the backend tests, the browser tests and the recovery demonstration also pass there ([run 3](https://github.com/imengoob/agrisense/actions/runs/52426841240), 29 December 2026). The load test does not run in the pipeline.

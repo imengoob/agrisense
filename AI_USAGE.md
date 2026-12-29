@@ -22,6 +22,16 @@ Attached: the candidate brief (PDF) and the invitation email. Exact prompt, dict
 
 In English: this application matters a lot to me; I want something professional and original that covers everything they ask for, and more; tell me what to do, or do all of it.
 
+### 2. Publishing and running the pipeline
+
+Same tool and model, on the candidate's computer, 29 December 2026. Exact prompt:
+
+> je entre dan ston nsavigatuer avec le github so mets le et faire le pipline et et  tpoute le travail demnade svp
+
+In English: I signed in to GitHub in your browser, so put the project there, run the pipeline and do all the requested work.
+
+Result: the AI pushed the code, corrected the web image and updated the documentation.
+
 ### Later prompts
 
 Add each later prompt here, with the same details.
@@ -50,7 +60,9 @@ Run by the AI in its workspace, with results in `docs/evidence`:
 
 Defects found and fixed this way include a reserved word of MySQL 8 used as a column name, two pages wider than the screen, an inaccessible button name, and sensors wrongly reported offline after an outage of the platform.
 
-Not verified by the AI: the pipeline on GitHub, the official base images, the Azure script and the public deployment. See [LIMITATIONS.md](LIMITATIONS.md).
+The pipeline then ran on GitHub with the official base images. It failed twice, first on vulnerabilities of the nginx base image, then on the AI's own first correction, and passed on the third run.
+
+Not verified by the AI: the Azure script and the public deployment. See [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Review by the candidate
 

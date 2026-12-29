@@ -6,9 +6,7 @@ To be updated once done.
 
 | Item | State |
 | --- | --- |
-| Pipeline run on GitHub | Configured and checked with a linter. Its commands were run by hand; the workflow itself has not run yet |
 | Public deployment | Scripts ready, deployment and rollback rehearsed locally. The Azure script has not been run on a real subscription |
-| Trivy results | Will come from the first pipeline run on `main` |
 | Demonstration video | To record |
 
 ## Not included

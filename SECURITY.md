@@ -60,9 +60,11 @@ Records configuration changes, incident actions, sign-ins, failed sign-ins, expo
 | Automated tests of authentication, roles and tenant isolation | Pass, see [TESTING.md](TESTING.md) |
 | `npm audit --omit=dev`, frontend | 0 vulnerabilities (29 December 2026) |
 | `npm audit --omit=dev`, backend | 3 moderate, 0 high, 0 critical (29 December 2026) |
-| Trivy scan of both images | Runs in the pipeline before publication and stops on a fixable critical finding. Not run yet at the time of writing |
+| Trivy scan of both images | Runs in the pipeline before publication and stops on a fixable critical finding. Both images pass, with 0 fixable critical findings ([run 3](https://github.com/imengoob/agrisense/actions/runs/52426841240), 29 December 2026) |
 
-The 3 moderate findings are one chain: `typeorm 0.3` → `glob` → `minimatch`, both about hostile file patterns. TypeORM only uses `glob` to find entity files from a pattern; AgriSense lists its entities explicitly and no user input reaches it. TypeORM 1.x fixes it with breaking changes and is planned.
+The first scan stopped the publication: the nginx base image contained 5 fixable critical findings (nginx 1.30.6 and brotli 1.2.0, [run 1](https://github.com/imengoob/agrisense/actions/runs/52424610958)). The web image now installs the fixed versions while it is built, and no longer contains the optional nginx modules, which are not used. The full report of each image is attached to every pipeline run.
+
+The 3 moderate findings of the backend are one chain: `typeorm 0.3` → `glob` → `minimatch`, both about hostile file patterns. TypeORM only uses `glob` to find entity files from a pattern; AgriSense lists its entities explicitly and no user input reaches it. TypeORM 1.x fixes it with breaking changes and is planned.
 
 Development tools of the frontend (`@angular/build`) also have known findings. They run at build time and are not in the image.
 
