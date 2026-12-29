@@ -38,7 +38,8 @@ const view = await page.evaluate(() => [
   window.screenY,
 ]);
 console.log('page size and position', view, 'toolbar', toolbar);
-if (view.join() !== '1280,720,0,0') throw new Error('The window does not have the expected size');
+// The scale can round the height up by one pixel.
+if (!/^1280,72[01],0,0$/.test(view.join())) throw new Error('The window does not have the expected size');
 const CAMERA = `${process.env.DISPLAY}+0,${Math.round(toolbar * SCALE)}`;
 
 // --- Filming ---------------------------------------------------------------------------------------------
