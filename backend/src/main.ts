@@ -33,7 +33,8 @@ async function bootstrap(): Promise<void> {
   configureApp(app);
   SwaggerModule.setup('api/docs', app, buildOpenApi(app), { jsonDocumentUrl: 'api/docs-json' });
   const port = app.get<ConfigService<Env, true>>(ConfigService).get('PORT', { infer: true });
-  await app.listen(port, '0.0.0.0');
+  // No address: Node listens on IPv6 and IPv4, since private networks of some platforms use IPv6.
+  await app.listen(port);
   logger.log(`AgriSense API listening on port ${port}`);
 }
 

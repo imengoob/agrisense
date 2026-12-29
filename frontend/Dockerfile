@@ -19,9 +19,14 @@ USER root
 RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
   && apk upgrade --no-cache \
   && apk add --no-cache -X "https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" "nginx=${NGINX_VERSION}" \
-  && nginx -v
+  && nginx -v \
+  && chown -R 101:0 /etc/nginx/conf.d
 USER 101
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# The entrypoint of the image turns the template into conf.d/default.conf.
+ENV API_URL=http://api:3000 \
+  NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 \
+  NGINX_ENVSUBST_FILTER="^(API_URL|NGINX_LOCAL_RESOLVERS)$"
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/agrisense-web/browser /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1

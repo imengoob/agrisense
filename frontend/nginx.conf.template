@@ -16,9 +16,10 @@ server {
   gzip_types text/css application/javascript application/json image/svg+xml;
   gzip_min_length 1024;
 
-  # Docker's DNS, queried at run time: nginx starts and recovers whatever the state of the API.
-  resolver 127.0.0.11 valid=5s ipv6=off;
-  set $api http://api:3000;
+  # The platform's own DNS, queried at run time: nginx starts and recovers whatever the state of the API.
+  # Both values are filled in when the container starts.
+  resolver ${NGINX_LOCAL_RESOLVERS} valid=5s;
+  set $api ${API_URL};
 
   location = /healthz {
     access_log off;
