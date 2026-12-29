@@ -4,11 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Image tag to restore, such as sha-1a2b3c4d5e6f. Leave empty for the previous version.
-        required: false
+        description: Image tag to restore, such as sha-1a2b3c4d5e6f (sha- and the first 12 characters of the commit).
+        required: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: CI/CD-refs/heads/main
 
 jobs:
   rollback:
@@ -16,17 +19,14 @@ jobs:
     if: vars.DEPLOY_ENABLED == 'true'
     environment: { name: production, url: 'https://${{ vars.APP_DOMAIN }}' }
     env:
-      TARGET: ${{ vars.SSH_USER }}@${{ vars.APP_DOMAIN }}
       TAG: ${{ inputs.tag }}
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
+      RAILWAY_API_SERVICE_ID: ${{ vars.RAILWAY_API_SERVICE_ID }}
+      RAILWAY_WEB_SERVICE_ID: ${{ vars.RAILWAY_WEB_SERVICE_ID }}
     steps:
       - uses: actions/checkout@v7
-      - name: Check the tag
-        run: '[[ -z "$TAG" || "$TAG" =~ ^[A-Za-z0-9._-]+$ ]]'
+      - run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/agrisense" >> "$GITHUB_ENV"
       - name: Restore the version
-        env: { KEY: '${{ secrets.SSH_PRIVATE_KEY }}', HOSTS: '${{ secrets.SSH_KNOWN_HOSTS }}' }
-        run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
-          ssh "$TARGET" "cd /opt/agrisense && ./rollback.sh $TAG"
-      - run: scripts/smoke.sh "https://${{ vars.APP_DOMAIN }}"
+        run: node deploy/railway.mjs "$TAG"
+      - run: scripts/smoke.sh "https://${{ vars.APP_DOMAIN }}" "$TAG"

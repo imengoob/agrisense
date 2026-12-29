@@ -145,31 +145,25 @@ jobs:
     name: Deploy to production
     runs-on: ubuntu-latest
     needs: images
-    # Off until the server exists: see DEPLOYMENT.md.
+    # Off until the hosting is connected: see DEPLOYMENT.md.
     if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
-    permissions: { contents: read, packages: read }
     environment: { name: production, url: 'https://${{ vars.APP_DOMAIN }}' }
     env:
-      TARGET: ${{ vars.SSH_USER }}@${{ vars.APP_DOMAIN }}
       TAG: ${{ needs.images.outputs.tag }}
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
+      RAILWAY_API_SERVICE_ID: ${{ vars.RAILWAY_API_SERVICE_ID }}
+      RAILWAY_WEB_SERVICE_ID: ${{ vars.RAILWAY_WEB_SERVICE_ID }}
     steps:
       - uses: actions/checkout@v7
-      - name: Prepare SSH
-        env: { KEY: '${{ secrets.SSH_PRIVATE_KEY }}', HOSTS: '${{ secrets.SSH_KNOWN_HOSTS }}' }
-        run: |
-          mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
-      - name: Copy the configuration
-        run: scp -q deploy/docker-compose.prod.yml deploy/Caddyfile deploy/deploy.sh deploy/rollback.sh "$TARGET:/opt/agrisense/"
+      - run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/agrisense" >> "$GITHUB_ENV"
       - name: Deploy (rolls back by itself when the health checks fail)
-        env: { TOKEN: '${{ secrets.GITHUB_TOKEN }}', ACTOR: '${{ github.actor }}' }
-        run: |
-          printf '%s' "$TOKEN" | ssh "$TARGET" "docker login ghcr.io -u '$ACTOR' --password-stdin" > /dev/null
-          ssh "$TARGET" "cd /opt/agrisense && ./deploy.sh '$TAG'"
+        id: release
+        run: node deploy/railway.mjs "$TAG"
       - name: Smoke test over HTTPS
         id: smoke
         run: scripts/smoke.sh "https://${{ vars.APP_DOMAIN }}" "$TAG"
       - name: Roll back when the smoke test fails
         if: failure() && steps.smoke.outcome == 'failure'
-        run: ssh "$TARGET" "cd /opt/agrisense && ./rollback.sh"
+        env: { PREVIOUS: '${{ steps.release.outputs.previous }}' }
+        run: node deploy/railway.mjs "$PREVIOUS"

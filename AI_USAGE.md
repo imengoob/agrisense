@@ -32,6 +32,16 @@ In English: I signed in to GitHub in your browser, so put the project there, run
 
 Result: the AI pushed the code, corrected the web image and updated the documentation.
 
+### 3. Putting the application online
+
+Same tool, model and date. The AI proposed Railway after Azure for Students refused the account; the candidate accepted, then wrote:
+
+> Je sais pas de quoi tu parles. Mais faire toute chose doit faire le please.
+
+In English: I don't know what you are talking about, but please do everything.
+
+Result: the AI configured the Railway project, wrote `backend/src/hosted.ts` and `deploy/railway.mjs`, connected the pipeline and updated the documentation.
+
 ### Later prompts
 
 Add each later prompt here, with the same details.

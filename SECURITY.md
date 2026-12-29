@@ -38,8 +38,8 @@ The live connection uses the same check. The server chooses the room, and closes
 ## Secrets
 
 - `.env` is ignored by Git. `.env.example` only holds values containing `dev-only`, which the API refuses when `NODE_ENV=production`.
-- `scripts/generate-env.sh` creates random production secrets on the server. They never pass through GitHub.
-- GitHub holds the deployment SSH key only.
+- On Railway, the platform generates the database password, and `JWT_SECRET` and the simulator keys are derived from it with HMAC-SHA256. Changing it signs everyone out, and the seeded simulator keys must then be replaced. On your own server, `scripts/generate-env.sh` creates random secrets. None of them pass through GitHub.
+- GitHub holds one deployment secret: a Railway token limited to the production environment of this project.
 - Error messages about configuration name the variable, never its value.
 - Logs hold method, path, status, duration and request id. No header, body or query string.
 
@@ -49,8 +49,8 @@ Records configuration changes, incident actions, sign-ins, failed sign-ins, expo
 
 ## Network
 
-- MySQL has no published port and sits on a Docker network without outside access. Only the API is attached to it.
-- In production only ports 22, 80 and 443 are open. Caddy obtains the certificate, redirects to HTTPS and sends HSTS.
+- MySQL is never public. Locally it sits on a Docker network without outside access, attached to the API only. On Railway it only has a private address in the project.
+- In production, only the web server has a public address, over HTTPS. Railway manages the certificate. On your own server, only ports 22, 80 and 443 are open and Caddy does the same.
 - Containers of the API and the web server do not run as root.
 
 ## Verification
@@ -74,5 +74,5 @@ Development tools of the frontend (`@angular/build`) also have known findings. T
 - Signing out revokes the session, but an access token already issued stays valid until it expires, 15 minutes at most.
 - Rate limits are counted in memory, per API instance.
 - There is no second factor, no email-based password recovery, and no check against leaked passwords.
-- The application account of MySQL can change the schema, because it runs the migrations. A stricter setup would use two accounts; the audit trail would then also be protected from the application account.
+- The application account of MySQL can change the schema, because it runs the migrations. On Railway it is the administrator account that the platform creates. A stricter setup would use two accounts; the audit trail would then also be protected from the application account.
 - Styles need `unsafe-inline` in the Content Security Policy, because Angular injects component styles.

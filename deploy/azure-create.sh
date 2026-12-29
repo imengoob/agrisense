@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the server on Azure and prints what GitHub needs. Run it in Azure Cloud Shell (https://shell.azure.com),
+# Creates the server on Azure. Run it in Azure Cloud Shell (https://shell.azure.com),
 # where the `az` command is already installed and signed in:
 #   git clone https://github.com/<you>/agrisense && cd agrisense && ./deploy/azure-create.sh <you>
 # Remove everything afterwards with:  az group delete --name agrisense
@@ -37,12 +37,7 @@ tar -c -C deploy . -C ../scripts generate-env.sh | "${SSH[@]}" 'mkdir -p ~/setup
 "${SSH[@]}" "sudo bash ~/setup/setup-server.sh $DOMAIN ghcr.io/$GITHUB_OWNER/agrisense $USER_NAME"
 
 cat <<EOF
-
-GitHub > Settings > Secrets and variables > Actions
-  Variables: DEPLOY_ENABLED = true
-             APP_DOMAIN     = $DOMAIN
-             SSH_USER       = $USER_NAME
-  Secrets:   SSH_KNOWN_HOSTS = output of:  ssh-keyscan -t ed25519 $DOMAIN
-             SSH_PRIVATE_KEY = output of:  cat $KEY
-Then run the "CI/CD" workflow on main. The application will be at https://$DOMAIN
+Server ready. Deploy a published version with:
+  ssh -i $KEY $USER_NAME@$DOMAIN "cd /opt/agrisense && ./deploy.sh <image tag>"
+The application will be at https://$DOMAIN
 EOF
