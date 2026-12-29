@@ -252,7 +252,7 @@ async function seedFarms(
           tx.create(Device, {
             organizationId,
             zoneId: zone.id,
-            name: `${label} · ${zs.name}`,
+            name: `${label}, ${zs.name}`,
             serial: `${seed.code}-F${f + 1}Z${z + 1}-${code}`,
             metric,
             reportingIntervalSec: 10,

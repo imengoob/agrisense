@@ -211,8 +211,8 @@ describe('Decision support and reporting', () => {
       );
     const [r, ...others] = await list();
     expect(others).toHaveLength(0);
-    // Pepper: (34 - 24) / 100 × 250 mm × 750 m² / 0.92
-    expect(r.suggestedVolumeL).toBeCloseTo(20380.4, 1);
+    // Pepper: (34 - 24) / 100 × 250 mm × 750 m² / 0.92, rounded to 10 L
+    expect(r.suggestedVolumeL).toBe(20380);
     expect(r.evidence.map((e: { label: string }) => e.label)).toContain('Soil moisture');
     await operator.post(`/recommendations/${r.id}/decision`, { decision: 'accepted' }).expect(200);
     await service.refresh();
