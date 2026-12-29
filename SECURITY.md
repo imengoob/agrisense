@@ -38,8 +38,8 @@ The live connection uses the same check. The server chooses the room, and closes
 ## Secrets
 
 - `.env` is ignored by Git. `.env.example` only holds values containing `dev-only`, which the API refuses when `NODE_ENV=production`.
-- On Railway, the platform generates the database password, and `JWT_SECRET` and the simulator keys are derived from it with HMAC-SHA256. Changing it signs everyone out, and the seeded simulator keys must then be replaced. On your own server, `scripts/generate-env.sh` creates random secrets. None of them pass through GitHub.
-- GitHub holds one deployment secret: a Railway token limited to the production environment of this project.
+- On Railway, the platform generates the database password, and `JWT_SECRET`, the simulator keys and the demo password are derived from it with HMAC-SHA256. Changing it signs everyone out, and the seeded simulator keys and demo password keep their old values. On your own server, `scripts/generate-env.sh` creates random secrets. None of them pass through GitHub.
+- GitHub holds no deployment secret: Railway watches the image registry.
 - Error messages about configuration name the variable, never its value.
 - Logs hold method, path, status, duration and request id. No header, body or query string.
 

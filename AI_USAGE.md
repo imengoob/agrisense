@@ -40,7 +40,13 @@ Same tool, model and date. The AI proposed Railway after Azure for Students refu
 
 In English: I don't know what you are talking about, but please do everything.
 
-Result: the AI configured the Railway project, wrote `backend/src/hosted.ts` and `deploy/railway.mjs`, connected the pipeline and updated the documentation.
+When asked to enter two secret values, the candidate answered:
+
+> Non, je n'ajoute rien. Je fais rien. Juste I trust you. قلت لك اعملي كل شيء، أنا نحب نعمل شي حتى نعمل لا extraire للزيب. Je fais rien. Juste je texte avec toi, c'est tout.
+
+In English: I add nothing and do nothing. I told you to do everything; I only text with you.
+
+Result: the AI configured the Railway project, wrote `backend/src/hosted.ts`, `scripts/release.sh` and `scripts/wait-version.sh`, connected the pipeline without any secret to enter, and updated the documentation.
 
 ### Later prompts
 

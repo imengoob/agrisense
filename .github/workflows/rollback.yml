@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: CI/CD-refs/heads/main
@@ -20,13 +21,11 @@ jobs:
     environment: { name: production, url: 'https://${{ vars.APP_DOMAIN }}' }
     env:
       TAG: ${{ inputs.tag }}
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      RAILWAY_ENVIRONMENT_ID: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
-      RAILWAY_API_SERVICE_ID: ${{ vars.RAILWAY_API_SERVICE_ID }}
-      RAILWAY_WEB_SERVICE_ID: ${{ vars.RAILWAY_WEB_SERVICE_ID }}
+      SITE: https://${{ vars.APP_DOMAIN }}
     steps:
       - uses: actions/checkout@v7
-      - run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/agrisense" >> "$GITHUB_ENV"
-      - name: Restore the version
-        run: node deploy/railway.mjs "$TAG"
-      - run: scripts/smoke.sh "https://${{ vars.APP_DOMAIN }}" "$TAG"
+      - uses: docker/login-action@v4
+        with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: scripts/release.sh "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/agrisense" "$TAG"
+      - run: scripts/wait-version.sh "$SITE" "$TAG"
+      - run: scripts/smoke.sh "$SITE" "$TAG"

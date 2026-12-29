@@ -6,8 +6,8 @@ AgriSense helps agricultural organizations see how dry each parcel is, react to 
 
 | | |
 | --- | --- |
-| Live application | Not deployed yet. See [DEPLOYMENT.md](DEPLOYMENT.md#live-address) |
-| API documentation | `/api/docs` on any running instance, or [docs/openapi.json](docs/openapi.json) |
+| Live application | https://agrisense-web-production-d88e057d.up.railway.app |
+| API documentation | https://agrisense-web-production-d88e057d.up.railway.app/api/docs, or [docs/openapi.json](docs/openapi.json) |
 | Stack | Angular 21, NestJS 11, TypeScript, MySQL 8.4, Socket.IO, Docker, GitHub Actions |
 
 ## Quick start

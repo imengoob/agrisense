@@ -2,13 +2,13 @@
 
 ## Live address
 
-**Not deployed yet.** Once it is:
+On the free plan of Railway, which stops the application when the monthly usage is used up.
 
 | | |
 | --- | --- |
-| Application | `https://<APP_DOMAIN>` |
-| API documentation | `https://<APP_DOMAIN>/api/docs` |
-| Health | `https://<APP_DOMAIN>/api/health/ready` |
+| Application | `https://agrisense-web-production-d88e057d.up.railway.app` |
+| API documentation | `https://agrisense-web-production-d88e057d.up.railway.app/api/docs` |
+| Health | `https://agrisense-web-production-d88e057d.up.railway.app/api/health/ready` |
 
 ## Local
 
@@ -35,13 +35,12 @@ The application runs on [Railway](https://railway.com), on the free plan.
 flowchart LR
   DEV["git push main"] --> CI["GitHub Actions<br/>lint, tests, build, browser tests"]
   CI --> SCAN["Images: build, scan"] --> REG[("GitHub Container<br/>Registry")]
-  SCAN --> CALL["Deploy, Railway API"]
+  REG --> CALL["Deploy: move the latest tag,<br/>check over HTTPS"]
   USER["Browser"] -->|HTTPS| WEB
   subgraph RW["Railway project"]
     WEB["agrisense-web<br/>nginx"] -->|private network| API["agrisense-api<br/>API and simulator"] -->|private network| DB[("MySQL<br/>volume")]
   end
-  CALL --> RW
-  REG --> RW
+  CALL -->|Railway follows latest| RW
 ```
 
 Only the web server has a public address. MySQL and the API are reachable on the private network of the project only.
@@ -65,7 +64,7 @@ The first choice was a virtual machine with Azure for Students, but the school a
 ### Create the project
 
 1. New project, *Database → MySQL*. Start command: `docker-entrypoint.sh mysqld --innodb-use-native-aio=0 --disable-log-bin --performance-schema=OFF --innodb-buffer-pool-size=96M --innodb-redo-log-capacity=33554432 --max-connections=40 --default-time-zone=+00:00`. Do not add public access.
-2. *Docker image* `ghcr.io/<owner>/agrisense-api:<tag>`. Start command `node dist/hosted.js`, health check `/api/health/ready`, and these variables:
+2. *Docker image* `ghcr.io/<owner>/agrisense-api:latest`. Auto updates *Update to the latest tag*, *As soon as ready*. Start command `node dist/hosted.js`, health check `/api/health/ready`, and these variables:
 
    ```
    NODE_ENV=production
@@ -79,14 +78,13 @@ The first choice was a virtual machine with Azure for Students, but the school a
    COOKIE_SECURE=true
    TRUST_PROXY_HOPS=2
    SEED_DEMO_DATA=true
-   DEMO_PASSWORD=<your choice, at least 10 characters>
    READINGS_RETENTION_DAYS=10
    SIM_INTERVAL_SEC=30
    NODE_OPTIONS=--max-old-space-size=256
    ```
 
-   `JWT_SECRET` and `SIMULATOR_KEYS` are derived from the generated database password when they are not set.
-3. *Docker image* `ghcr.io/<owner>/agrisense-web:<tag>`. Health check `/healthz`, a generated domain on port 8080, and:
+   `JWT_SECRET`, `SIMULATOR_KEYS` and `DEMO_PASSWORD` are derived from the generated database password when they are not set. To read the demo password, open the *Console* of the service and run `node dist/hosted.js demo-password`.
+3. *Docker image* `ghcr.io/<owner>/agrisense-web:latest`. Same auto updates. Health check `/healthz`, a generated domain on port 8080, and:
 
    ```
    PORT=8080
@@ -95,14 +93,14 @@ The first choice was a virtual machine with Azure for Students, but the school a
 
 ### Connect GitHub
 
-*Settings → Secrets and variables → Actions*:
+*Settings → Secrets and variables → Actions → Variables*:
 
-| Kind | Name | Value |
-| --- | --- | --- |
-| Secret | `RAILWAY_TOKEN` | Project token, from *Project settings → Tokens*. It only reaches this environment |
-| Variable | `RAILWAY_ENVIRONMENT_ID` `RAILWAY_API_SERVICE_ID` `RAILWAY_WEB_SERVICE_ID` | Read in the address bar of Railway |
-| Variable | `APP_DOMAIN` | Public domain, without `https://` |
-| Variable | `DEPLOY_ENABLED` | `true` |
+| Name | Value |
+| --- | --- |
+| `APP_DOMAIN` | Public domain, without `https://` |
+| `DEPLOY_ENABLED` | `true` |
+
+No secret is needed: the pipeline moves a tag in the registry with the token GitHub gives to each run, and Railway watches that tag. Neither side holds a key of the other.
 
 Then push to `main`, or run the *CI/CD* workflow by hand.
 
@@ -116,17 +114,17 @@ Then push to `main`, or run the *CI/CD* workflow by hand.
 | Frontend | Same | Lint, format, unit tests, production build, audit |
 | End-to-end | Same | Full stack with Compose, smoke test, browser tests, recovery demonstration |
 | Images | `main` | Build, Trivy scan, publication to `ghcr.io/<owner>/agrisense-api` and `-web` |
-| Deploy | `main`, when `DEPLOY_ENABLED` is `true` | Start the new version of the API then of the web server, smoke test over HTTPS, rollback on failure |
+| Deploy | `main`, when `DEPLOY_ENABLED` is `true` | Move `latest` to the new version, wait until it runs, smoke test over HTTPS, rollback on failure |
 
 Coverage, browser report, screenshots and scan results are attached to each run.
 
 ## Versions and rollback
 
-Images are tagged `sha-<first 12 characters of the commit>`. The pipeline deploys that tag, never `latest`. `/api/health/ready` returns the running version, and the smoke test only passes if it is the expected one.
+Images are tagged `sha-<first 12 characters of the commit>`. `latest` marks the version in production, and only moves once both images passed every check. `/api/health/ready` returns the running version, and the smoke test only passes if it is the expected one.
 
-**Automatic.** Railway keeps the running version until the new one passes its health check. If it does not, or if the smoke test over HTTPS fails, `deploy/railway.mjs` restores the images that were running before and the pipeline fails.
+**Automatic.** Railway keeps the running container until the new one passes its health check. If the expected version does not answer, or if the smoke test over HTTPS fails, the pipeline moves `latest` back to the version that was running, and fails.
 
-**By hand.** Run the *Rollback* workflow with a tag, or use *Deployments → Rollback* on Railway.
+**By hand.** Run the *Rollback* workflow with a tag.
 
 Migrations are not reverted by a rollback, so a migration must stay compatible with the previous version: add first, remove in a later release.
 

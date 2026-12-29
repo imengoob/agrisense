@@ -6,7 +6,6 @@ To be updated once done.
 
 | Item | State |
 | --- | --- |
-| Public deployment | Scripts ready, deployment and rollback rehearsed locally. The Azure script has not been run on a real subscription |
 | Demonstration video | To record |
 
 ## Not included
@@ -25,7 +24,8 @@ To be updated once done.
 - Lists used in forms load at most 100 items. An organization with more than 100 zones would need a search field. *Live* shows at most 100 sensors.
 - A new organization appears in the navigation list only after reloading the page.
 - CSV exports stop at 100,000 readings or 10,000 incidents, without a warning in the file.
-- Deployment restarts the API: about half a minute of interruption.
+- The live application runs on a free plan with 5 $ of usage a month. It stops when that is used up, and it has little memory.
+- Deployment restarts the API: open pages reconnect by themselves, but may miss a few seconds.
 - Backups are documented but not scheduled.
 
 See also [the security limitations](SECURITY.md#known-limitations).
