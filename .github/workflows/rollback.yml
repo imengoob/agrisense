@@ -1,0 +1,32 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Image tag to restore, such as sha-1a2b3c4d5e6f. Leave empty for the previous version.
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    if: vars.DEPLOY_ENABLED == 'true'
+    environment: { name: production, url: 'https://${{ vars.APP_DOMAIN }}' }
+    env:
+      TARGET: ${{ vars.SSH_USER }}@${{ vars.APP_DOMAIN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag
+        run: '[[ -z "$TAG" || "$TAG" =~ ^[A-Za-z0-9._-]+$ ]]'
+      - name: Restore the version
+        env: { KEY: '${{ secrets.SSH_PRIVATE_KEY }}', HOSTS: '${{ secrets.SSH_KNOWN_HOSTS }}' }
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
+          ssh "$TARGET" "cd /opt/agrisense && ./rollback.sh $TAG"
+      - run: scripts/smoke.sh "https://${{ vars.APP_DOMAIN }}"

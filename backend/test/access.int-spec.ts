@@ -35,6 +35,9 @@ describe('Authentication', () => {
   it('locks the account after five failures, even for the right password', async () => {
     for (let i = 0; i < 5; i++) await login('operator@sahel.demo', 'wrong').expect(401);
     await login('operator@sahel.demo', PASSWORD).expect(401);
+    const operator = (await sahel.get('/users?role=operator')).body.data[0];
+    await sahel.patch(`/users/${operator.id}`, { password: PASSWORD }).expect(200); // A manager can lift the lock.
+    await login('operator@sahel.demo', PASSWORD).expect(200);
   });
 
   it('rotates refresh tokens and revokes the session when an old one is replayed', async () => {

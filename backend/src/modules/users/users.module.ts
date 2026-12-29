@@ -83,7 +83,14 @@ export class UsersService {
     const changes: Partial<User> = Object.fromEntries(
       Object.entries(fields).filter(([, v]) => v !== undefined),
     );
-    if (password) changes.passwordHash = await hashPassword(password);
+    if (password) {
+      // A reset by a manager also lifts the lock left by failed sign-ins.
+      Object.assign(changes, {
+        passwordHash: await hashPassword(password),
+        failedLogins: 0,
+        lockedUntil: null,
+      });
+    }
     if (Object.keys(changes).length > 0) await this.repo.update(id, changes);
     if (password || dto.isActive === false) await this.auth.revokeAll(id);
     return this.get(scope, id);

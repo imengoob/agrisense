@@ -1,0 +1,4 @@
+agrisense-simulator-1 0.56% 26.41MiB / 7.836GiB
+agrisense-api-1 60.25% 332.2MiB / 7.836GiB
+agrisense-web-1 0.00% 3.895MiB / 7.836GiB
+agrisense-mysql-1 81.64% 440.3MiB / 7.836GiB

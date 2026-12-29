@@ -1,0 +1,9 @@
+Host: 2 × Intel(R) Xeon(R) Processor @ 2.30GHz, 8 GB, Node v22.24.0, 2026-12-29T00:36:43.048Z
+Each stage lasts 20 s. Client, API and MySQL share the host.
+
+| Connections | Readings per request | Requests/s | Readings/s | p50 ms | p97.5 ms | p99 ms | Errors | Non-2xx |
+| --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| 10 | 1 | 518 | 518 | 18 | 33 | 38 | 0 | 0 |
+| 50 | 1 | 523 | 523 | 96 | 146 | 160 | 0 | 0 |
+| 10 | 50 | 264 | 13206 | 36 | 52 | 58 | 0 | 0 |
+| 50 | 50 | 245 | 12268 | 198 | 263 | 285 | 0 | 0 |

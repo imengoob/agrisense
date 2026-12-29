@@ -1,0 +1,5 @@
+readings before:                  59110
+MySQL stopped: ready=503 live=200
+readings measured during outage:  65 (buffered, then delivered)
+readings after recreating stack:  59293
+Recovery verified

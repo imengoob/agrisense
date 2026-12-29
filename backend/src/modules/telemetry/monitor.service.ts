@@ -12,6 +12,8 @@ import { appliesTo } from '../rules/rule-engine';
 import { RulesService } from '../rules/rules.service';
 
 const PURGE_BATCH = 5000;
+/** After a restart or an outage of AgriSense itself, time given to gateways to deliver what they buffered. */
+const RECOVERY_GRACE_MS = 60_000;
 
 /** Notices what no request can report: silent sensors, persistent incidents and expired data. */
 @Injectable()
@@ -19,6 +21,7 @@ export class MonitorService implements OnApplicationBootstrap, OnApplicationShut
   private readonly logger = new Logger(MonitorService.name);
   private timer?: NodeJS.Timeout;
   private running = false;
+  private silenceCheckedFrom = Date.now() + RECOVERY_GRACE_MS;
 
   constructor(
     private readonly dataSource: DataSource,
@@ -42,10 +45,12 @@ export class MonitorService implements OnApplicationBootstrap, OnApplicationShut
   }
 
   /** One pass, run by a single replica at a time. */
-  async tick(): Promise<void> {
+  async tick(checkSilence = true): Promise<void> {
     await withAdvisoryLock(this.dataSource, 'monitor', async () => {
-      await this.markSilentDevices();
-      await this.raiseMissingData();
+      if (checkSilence) {
+        await this.markSilentDevices();
+        await this.raiseMissingData();
+      }
       await this.detection.escalatePersistent();
     });
   }
@@ -55,8 +60,10 @@ export class MonitorService implements OnApplicationBootstrap, OnApplicationShut
     if (this.running) return;
     this.running = true;
     try {
-      await this.tick();
+      // Silence observed while the platform itself was down says nothing about the sensors.
+      await this.tick(Date.now() >= this.silenceCheckedFrom);
     } catch (error) {
+      this.silenceCheckedFrom = Date.now() + RECOVERY_GRACE_MS;
       this.logger.error(
         { errorCode: (error as { code?: string }).code },
         `Monitor pass failed: ${(error as Error).message}`,

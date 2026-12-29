@@ -1,0 +1,94 @@
+# Production stack. Runs the images built by CI; nothing is compiled on the server.
+# Tuned for a virtual machine with 1 GB of memory plus swap.
+name: agrisense
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --default-time-zone=+00:00
+      - --character-set-server=utf8mb4
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=40
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: ${DB_NAME:?}
+      MYSQL_USER: ${DB_USER:?}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [mysql-data:/var/lib/mysql]
+    networks: [data]
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent']
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 20
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+  api:
+    image: ${IMAGE_PREFIX:?}-api:${IMAGE_TAG:?}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DB_HOST: mysql
+      DB_PORT: 3306
+      PORT: 3000
+      COOKIE_SECURE: 'true'
+      # Caddy and nginx both stand between the client and the API.
+      TRUST_PROXY_HOPS: 2
+      NODE_OPTIONS: --max-old-space-size=256
+    depends_on:
+      mysql: { condition: service_healthy }
+    networks: [data, web]
+    init: true
+    logging: *logging
+
+  simulator:
+    image: ${IMAGE_PREFIX:?}-api:${IMAGE_TAG:?}
+    restart: unless-stopped
+    command: ['node', 'dist/simulator/main.js']
+    environment:
+      SIM_API_URL: http://api:3000
+      SIMULATOR_KEYS: ${SIMULATOR_KEYS:?}
+      SIM_ANOMALY_RATE: ${SIM_ANOMALY_RATE:-0.003}
+      SIM_NOISE_RATE: ${SIM_NOISE_RATE:-0.02}
+      NODE_OPTIONS: --max-old-space-size=96
+    healthcheck: { disable: true }
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [web]
+    init: true
+    logging: *logging
+
+  web:
+    image: ${IMAGE_PREFIX:?}-web:${IMAGE_TAG:?}
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [web]
+    logging: *logging
+
+  # Obtains and renews the TLS certificate by itself, and redirects HTTP to HTTPS.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment: { APP_DOMAIN: '${APP_DOMAIN:?}' }
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [web]
+    logging: *logging
+
+networks:
+  web:
+  data: { internal: true }
+
+volumes:
+  mysql-data:
+  caddy-data:

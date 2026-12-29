@@ -110,31 +110,28 @@ export class DetectionService {
     const now = new Date();
     const resolved = rule.autoResolve;
     const note = 'Readings are back to normal; resolved automatically';
-    await this.dataSource.transaction(async (tx) => {
+    const type = resolved ? IncidentEventType.RESOLVED : IncidentEventType.CONDITION_CLEARED;
+    const changed = await this.dataSource.transaction(async (tx) => {
       const result = await tx.query(
         `UPDATE incidents SET condition_cleared_at = ?, latest_value = COALESCE(?, latest_value)
          ${resolved ? `, status = 'resolved', resolved_at = ?, resolution_note = ?` : ''}
          WHERE id = ? AND status <> 'resolved' AND condition_cleared_at IS NULL`,
         [now, o.value, ...(resolved ? [now, note] : []), active.id],
       );
-      if (result.affectedRows === 0) return;
+      if (result.affectedRows === 0) return false;
       await tx.insert(IncidentEvent, {
         incidentId: active.id,
         actorId: null,
         createdAt: now,
-        type: resolved ? IncidentEventType.RESOLVED : IncidentEventType.CONDITION_CLEARED,
+        type,
         message: resolved ? note : 'Readings are back to normal; waiting for someone to resolve the incident',
       });
-      this.notify(
-        o.organizationId,
-        o.zoneId,
-        {
-          ...active,
-          status: resolved ? IncidentStatus.RESOLVED : active.status,
-        },
-        resolved ? IncidentEventType.RESOLVED : IncidentEventType.CONDITION_CLEARED,
-      );
+      return true;
     });
+    if (changed) {
+      const status = resolved ? IncidentStatus.RESOLVED : active.status;
+      this.notify(o.organizationId, o.zoneId, { ...active, status }, type);
+    }
   }
 
   /** Raises the severity of incidents whose condition has persisted longer than their rule allows. */
@@ -151,12 +148,12 @@ export class DetectionService {
       );
     for (const row of rows) {
       const severity = escalate(row.severity);
-      await this.dataSource.transaction(async (tx) => {
+      const changed = await this.dataSource.transaction(async (tx) => {
         const result = await tx.query(
           `UPDATE incidents SET severity = ?, escalated_at = ? WHERE id = ? AND escalated_at IS NULL AND status <> 'resolved'`,
           [severity, new Date(), row.id],
         );
-        if (result.affectedRows === 0) return;
+        if (result.affectedRows === 0) return false;
         await tx.insert(IncidentEvent, {
           incidentId: row.id,
           type: IncidentEventType.ESCALATED,
@@ -164,8 +161,10 @@ export class DetectionService {
           createdAt: new Date(),
           message: `Condition persisted for more than ${row.after} s; severity ${row.severity} → ${severity}`,
         });
+        return true;
       });
-      this.notify(row.organizationId, row.zoneId, { ...row, severity }, IncidentEventType.ESCALATED);
+      if (changed)
+        this.notify(row.organizationId, row.zoneId, { ...row, severity }, IncidentEventType.ESCALATED);
     }
     return rows.length;
   }

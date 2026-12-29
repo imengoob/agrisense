@@ -1,0 +1,18 @@
+# Only MySQL, reachable from the host, to run the API and the web application with hot reload:
+#   docker compose -f docker-compose.dev.yml up -d
+name: agrisense-dev
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: ['--default-time-zone=+00:00']
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?copy .env.example to .env}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports: ['127.0.0.1:${DB_PORT:-3306}:3306']
+    volumes: [mysql-dev:/var/lib/mysql]
+
+volumes:
+  mysql-dev:
