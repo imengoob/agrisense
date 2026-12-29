@@ -10,20 +10,41 @@ import { chromium } from '@playwright/test';
 const APP = 'http://localhost:8080';
 const { LIVE_URL, RUN_URL, REPO_URL, DEMO_PASSWORD = 'dev-only-Demo-2027', OUT = 'demo-out' } = process.env;
 const SIZE = '1920x1080';
+const SCALE = 1.5; // The page is laid out at 1280 × 720 and filmed at 1920 × 1080.
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({
   headless: false,
   ignoreDefaultArgs: ['--enable-automation'],
-  args: ['--kiosk', '--window-position=0,0', '--window-size=1920,1080', '--force-device-scale-factor=1.5'],
+  args: ['--window-position=0,0', '--window-size=1280,860', `--force-device-scale-factor=${SCALE}`],
 });
 const page = await (await browser.newContext({ viewport: null, locale: 'en-GB' })).newPage();
 page.setDefaultTimeout(30_000);
 const pause = (seconds) => page.waitForTimeout(seconds * 1000);
 
+// Gives the page exactly 1280 × 720, and films below the toolbar of the browser.
+const cdp = await page.context().newCDPSession(page);
+const { windowId } = await cdp.send('Browser.getWindowForTarget');
+const toolbar = await page.evaluate(() => window.outerHeight - window.innerHeight);
+await cdp.send('Browser.setWindowBounds', {
+  windowId,
+  bounds: { left: 0, top: 0, width: 1280, height: 720 + toolbar },
+});
+await pause(1);
+const view = await page.evaluate(() => [
+  window.innerWidth,
+  window.innerHeight,
+  window.screenX,
+  window.screenY,
+]);
+console.log('page size and position', view, 'toolbar', toolbar);
+if (view.join() !== '1280,720,0,0') throw new Error('The window does not have the expected size');
+const CAMERA = `${process.env.DISPLAY}+0,${Math.round(toolbar * SCALE)}`;
+
 // --- Filming ---------------------------------------------------------------------------------------------
 const clips = [];
 async function scene(name, action) {
+  await page.evaluate(() => document.getElementById('demo-caption')?.remove());
   const file = `${OUT}/${String(clips.length).padStart(2, '0')}-${name}.mkv`;
   const camera = spawn(
     'ffmpeg',
@@ -39,7 +60,7 @@ async function scene(name, action) {
       '25',
       '-video_size',
       SIZE,
-    ].concat(['-i', process.env.DISPLAY, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', file]),
+    ].concat(['-i', CAMERA, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', file]),
     { stdio: ['pipe', 'inherit', 'inherit'] },
   );
   const started = Date.now();
@@ -63,7 +84,7 @@ async function say(text) {
       bar.style.cssText =
         'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;max-width:980px;' +
         'width:max-content;padding:13px 24px;background:#052E16;color:#fff;border:2px solid #22C55E;border-radius:8px;' +
-        'font:600 19px/1.4 Manrope,Inter,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 24px #0006';
+        'font:600 19px/1.4 "Manrope Variable",Inter,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 24px #0006';
       document.body.append(bar);
     }
     bar.textContent = value;
@@ -175,7 +196,10 @@ async function record() {
   });
 
   await menu('Advice').click();
-  const advice = page.locator('h2').filter({ hasText: 'Pepper house' }).first();
+  const advice = page
+    .locator('h2')
+    .filter({ hasText: /^\s*Irrigate: soil moisture/ })
+    .first();
   for (let i = 0; i < 30 && !(await advice.isVisible()); i++) {
     await button('Check again now').click();
     await pause(5);

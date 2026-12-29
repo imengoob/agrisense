@@ -34,12 +34,12 @@ jobs:
       - name: Install the camera
         working-directory: frontend
         run: |
-          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg xvfb > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg xvfb fonts-inter > /dev/null
           npm ci
           npx playwright install --with-deps chromium
       - name: Film
         working-directory: frontend
-        run: xvfb-run --auto-servernum --server-args='-screen 0 1920x1080x24' node demo/record.mjs
+        run: xvfb-run --auto-servernum --server-args='-screen 0 1920x1400x24' node demo/record.mjs
       - name: Contact sheet
         working-directory: frontend/demo-out
         run: |
@@ -51,6 +51,7 @@ jobs:
         run: |
           gh release view demo-video > /dev/null 2>&1 || gh release create demo-video --target main --title 'Demonstration video' \
             --notes 'Core workflows and deployment, filmed by frontend/demo/record.mjs on the real application.'
+          gh release delete-asset demo-video failure.png --yes 2> /dev/null || true
           for file in agrisense-demo.mp4 contact-sheet.jpg failure.png; do
             [ ! -f "$file" ] || gh release upload demo-video "$file" --clobber
           done
