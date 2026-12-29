@@ -1,1 +1,1 @@
-FROM ghcr.io/imengoob/agrisense-api:sha-68a154501ea8
+FROM ghcr.io/imengoob/agrisense-api:sha-3c8b9db80c7c
