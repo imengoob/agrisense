@@ -1,0 +1,57 @@
+# Films the demonstration video on the real stack and publishes it as a release asset.
+name: Demo video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/demo-video]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIVE_URL: https://${{ vars.APP_DOMAIN }}
+      REPO_URL: https://github.com/${{ github.repository }}
+      RUN_URL: https://github.com/${{ github.repository }}/actions/runs/52544248082
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Start the version in production
+        run: |
+          cp .env.example .env
+          sed -i 's/^LOGIN_RATE_LIMIT_PER_MINUTE=.*/LOGIN_RATE_LIMIT_PER_MINUTE=500/; s/^SIM_ANOMALY_RATE=.*/SIM_ANOMALY_RATE=0/' .env
+          for service in api web; do
+            image=$(curl -sf "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/production/$service/Dockerfile" | sed -n 's/^FROM //p')
+            docker pull -q "$image" && docker tag "$image" "agrisense-$service:local"
+          done
+          docker compose up -d --no-build --wait --wait-timeout 300
+      - name: Install the camera
+        working-directory: frontend
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg xvfb fonts-inter > /dev/null
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Film
+        working-directory: frontend
+        run: xvfb-run --auto-servernum --server-args='-screen 0 1920x1400x24' node demo/record.mjs
+      - name: Contact sheet
+        working-directory: frontend/demo-out
+        run: |
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 agrisense-demo.mp4
+          ffmpeg -loglevel error -i agrisense-demo.mp4 -vf 'fps=1/5,scale=480:-1,tile=6x10' -frames:v 1 contact-sheet.jpg
+      - name: Publish
+        if: always()
+        working-directory: frontend/demo-out
+        run: |
+          gh release view demo-video > /dev/null 2>&1 || gh release create demo-video --target main --title 'Demonstration video' \
+            --notes 'Core workflows and deployment, filmed by frontend/demo/record.mjs on the real application.'
+          gh release delete-asset demo-video failure.png --yes 2> /dev/null || true
+          for file in agrisense-demo.mp4 contact-sheet.jpg failure.png; do
+            [ ! -f "$file" ] || gh release upload demo-video "$file" --clobber
+          done
