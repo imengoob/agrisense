@@ -11,6 +11,14 @@ COPY src ./src
 RUN npm run build
 
 FROM ${NGINX_IMAGE}
+# The base image is rebuilt less often than nginx publishes security fixes: install them here.
+# nginx comes from its own signed repository, everything else from Alpine.
+ARG NGINX_VERSION=1.30.9-r1
+USER root
+RUN apk upgrade --no-cache \
+  && apk add --no-cache -X "https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" "nginx=${NGINX_VERSION}" \
+  && nginx -v
+USER 101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/agrisense-web/browser /usr/share/nginx/html
 EXPOSE 8080

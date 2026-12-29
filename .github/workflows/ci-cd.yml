@@ -103,6 +103,8 @@ jobs:
     permissions: { contents: read, packages: write }
     outputs: { tag: '${{ steps.meta.outputs.tag }}' }
     strategy:
+      # Report the findings of both images, even when one of them fails.
+      fail-fast: false
       matrix:
         include:
           - { service: api, context: backend }
