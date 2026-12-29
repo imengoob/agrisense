@@ -49,7 +49,8 @@ export function irrigationVolumeL(
   efficiency: number,
 ): number {
   const depthMm = (Math.max(0, target - current) / 100) * rootDepthCm * 10;
-  return round((depthMm * areaM2) / efficiency);
+  // Rounded to 10 L: more digits would suggest a precision that soil measurements do not have.
+  return Math.round((depthMm * areaM2) / efficiency / 10) * 10;
 }
 
 /**

@@ -3,7 +3,8 @@ import { Metric, METRIC_SPECS, SimulationMode } from '../common/enums';
 /**
  * Deterministic environment model, shared by the seed (history) and the simulator (live), so that live
  * values continue the seeded curves. Assumptions: local time is UTC+1 (Tunisia, no daylight saving);
- * two irrigation pulses a day; soil dries roughly linearly between pulses.
+ * two irrigation pulses a day; soil dries roughly linearly between pulses. Doses and dry-down vary from pulse
+ * to pulse, and some zones are managed more tightly than others, so that zones and days differ in the reports.
  */
 export interface SensorContext {
   metric: Metric;
@@ -17,8 +18,6 @@ export interface SensorContext {
 const UTC_OFFSET_H = 1;
 const PULSE_MIN = 75;
 const PULSES_PER_DAY = 2;
-/** The simulated farms use about 72 % of their declared baseline. */
-const USAGE_FACTOR = 0.72;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -33,16 +32,23 @@ export function createRandom(seed: number): () => number {
   };
 }
 
-/** Minutes since the last irrigation pulse started; zones are staggered so they do not all irrigate at once. */
-function minutesSincePulse(zoneId: number, at: Date): number {
+/** Position in the irrigation cycle; zones are staggered so they do not all irrigate at once. */
+function pulseAt(zoneId: number, at: Date): { index: number; minutes: number } {
   const local = at.getTime() / 60_000 + UTC_OFFSET_H * 60;
   const period = 1440 / PULSES_PER_DAY;
-  const offset = 300 + (zoneId % 8) * 90;
-  return (((local - offset) % period) + period) % period;
+  const elapsed = local - (300 + (zoneId % 8) * 90);
+  const index = Math.floor(elapsed / period);
+  return { index, minutes: elapsed - index * period };
 }
 
-export function nominalFlow(s: SensorContext): number {
-  return (s.areaM2 * s.baselineLM2Day * USAGE_FACTOR) / (PULSE_MIN * PULSES_PER_DAY);
+/** Repeatable pseudo-random number between 0 and 1 for one pulse of one zone. */
+const pulseNoise = (zoneId: number, index: number, salt: number) =>
+  createRandom(zoneId * 7919 + index * 104729 + salt)();
+
+/** Flow during a pulse: 62 to 98 % of the declared baseline depending on the zone, give or take 20 % per pulse. */
+export function nominalFlow(s: SensorContext, pulse = 0): number {
+  const usage = (0.62 + 0.09 * ((s.zoneId * 3) % 5)) * (0.8 + 0.4 * pulseNoise(s.zoneId, pulse, 1));
+  return (s.areaM2 * s.baselineLM2Day * usage) / (PULSE_MIN * PULSES_PER_DAY);
 }
 
 /** Expected value of a healthy sensor at a given time, before noise. */
@@ -50,23 +56,25 @@ export function normalValue(s: SensorContext, at: Date): number {
   const hour = (((at.getTime() / 3_600_000 + UTC_OFFSET_H) % 24) + 24) % 24;
   // Warmest around 15:00, coolest around 03:00 local time.
   const heat = Math.sin(((hour - 9) / 24) * 2 * Math.PI);
-  const sincePulse = minutesSincePulse(s.zoneId, at);
+  const pulse = pulseAt(s.zoneId, at);
   switch (s.metric) {
     case Metric.AIR_TEMPERATURE:
       return 18 + 6 * heat + (s.zoneId % 3);
     case Metric.AIR_HUMIDITY:
       return 58 - 16 * heat;
     case Metric.WATER_FLOW:
-      return sincePulse < PULSE_MIN ? nominalFlow(s) : 0;
+      return pulse.minutes < PULSE_MIN ? nominalFlow(s, pulse.index) : 0;
     case Metric.SOIL_MOISTURE: {
       const min = s.moistureMin ?? 20;
       const band = (s.moistureMax ?? 35) - min;
       const wet = min + band * 0.75;
-      const dry = min + band * 0.3;
-      const period = 1440 / PULSES_PER_DAY;
-      return sincePulse < PULSE_MIN
-        ? dry + (wet - dry) * (sincePulse / PULSE_MIN)
-        : wet - (wet - dry) * ((sincePulse - PULSE_MIN) / (period - PULSE_MIN));
+      // Now and then the soil dries slightly past the optimal band before the next pulse.
+      const dryEnd = (index: number) => min + band * (0.4 - 0.5 * pulseNoise(s.zoneId, index, 2));
+      const drying = 1440 / PULSES_PER_DAY - PULSE_MIN;
+      const from = dryEnd(pulse.index - 1);
+      return pulse.minutes < PULSE_MIN
+        ? from + (wet - from) * (pulse.minutes / PULSE_MIN)
+        : wet - (wet - dryEnd(pulse.index)) * ((pulse.minutes - PULSE_MIN) / drying);
     }
     case Metric.RESERVOIR_LEVEL:
       return 72 - 14 * Math.sin((hour / 24) * 2 * Math.PI);
