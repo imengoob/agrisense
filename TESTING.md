@@ -45,7 +45,7 @@ SIM_ANOMALY_RATE=0
 | Authentication | Hardened cookie, uniform errors, lock and unlock, rotation and replay, forged tokens, immediate deactivation; sign-in in the browser |
 | Role-based access | Operators cannot configure, managers cannot create administrators, administrators must choose an organization; hidden pages in the browser |
 | Tenant isolation | Every list, reads and writes by id, links in the API and in raw SQL, header, body, ingestion key; address typed in the browser |
-| Validation | 13 cases for readings, 8 for rules, field-level errors |
+| Validation | 12 cases for readings, 7 for rules, field-level errors |
 | Duplicate telemetry | In one batch, across batches, 8 simultaneous sends |
 | Late readings | Stored, without effect on the latest value or alerts |
 | Alert cooldown | Decision function; reminders, suppression and reopening with the database |
