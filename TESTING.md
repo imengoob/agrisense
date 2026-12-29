@@ -4,12 +4,12 @@
 
 | Level | Tools | What it proves | Tests |
 | --- | --- | --- | --- |
-| Backend unit | Jest | Decisions: rules, cooldown, advice, water, validation, simulator | 63 |
-| Backend integration | Jest, Supertest, **real MySQL** | HTTP to database: access, isolation, duplicates, concurrency, incidents, reports | 41 |
+| Backend unit | Jest | Decisions: rules, cooldown, advice, water, validation, simulator, derived secrets | 65 |
+| Backend integration | Jest, Supertest, **real MySQL** | HTTP to database: access, isolation, duplicates, concurrency, incidents, reports, encrypted connection | 43 |
 | Frontend unit | Vitest | Session renewal, forms, loading state, wording | 15 |
 | End-to-end | Playwright, axe | Real browser on the complete stack, simulator included | 14 |
 
-133 tests, all passing on 29 December 2026. Raw results: [backend](docs/evidence/backend-tests.txt), [frontend](docs/evidence/frontend-unit-tests.txt), [browser](docs/evidence/e2e-results.txt).
+137 tests, run by the pipeline on every push. Raw results of the first version (133 tests), 29 December 2026: [backend](docs/evidence/backend-tests.txt), [frontend](docs/evidence/frontend-unit-tests.txt), [browser](docs/evidence/e2e-results.txt).
 
 MySQL is not mocked: unique keys, locks and window functions are part of the behaviour. Time is not awaited either: tests move the stored dates back.
 
@@ -62,6 +62,10 @@ SIM_ANOMALY_RATE=0
 | Disconnected sensor | `workflows.spec.ts` and `telemetry.int-spec.ts` |
 | Cross-organization access | `access.int-spec.ts`, "Tenant isolation" |
 | Recovery | `scripts/recovery-check.sh`, below |
+
+## Live application
+
+Checked on 29 December 2026, version `sha-2b13be2480b2` on Railway: `scripts/smoke.sh` over HTTPS (health, web, API documentation, anonymous access refused), redirection to HTTPS, live connection endpoint, sign-in with three demo accounts, each limited to its own organization, and 33 sensors out of 33 online.
 
 ## Coverage
 

@@ -69,7 +69,7 @@ Commits authored by "Claude" contain this generated work. Commits by the candida
 
 Run by the AI in its workspace, with results in `docs/evidence`:
 
-- 133 automated tests, on a real MySQL server and in a real browser
+- 133 automated tests, on a real MySQL server and in a real browser; 137 since, run by the pipeline
 - The complete container stack, the recovery demonstration and the load test
 - A rehearsal of deployment, failed deployment and rollback
 - Visual review of the screens at three sizes
@@ -78,7 +78,9 @@ Defects found and fixed this way include a reserved word of MySQL 8 used as a co
 
 The pipeline then ran on GitHub with the official base images. It failed twice, first on vulnerabilities of the nginx base image, then on the AI's own first correction, and passed on the third run.
 
-Not verified by the AI: the Azure script and the public deployment. See [LIMITATIONS.md](LIMITATIONS.md).
+The first deployment on Railway also failed: MySQL 9 refuses passwords over a clear connection, which the local MySQL 8.4 setup had not shown. The AI added an encrypted connection and a test, then checked the live application (see [TESTING.md](TESTING.md#live-application)).
+
+Not verified by the AI: the Azure script. See [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Review by the candidate
 

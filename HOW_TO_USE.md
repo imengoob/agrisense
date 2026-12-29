@@ -1,6 +1,6 @@
 # How to use AgriSense
 
-Start the application as described in the [README](README.md#quick-start), then open http://localhost:8080.
+Start the application as described in the [README](README.md#quick-start), then open http://localhost:8080. The [live application](https://agrisense-web-production-d88e057d.up.railway.app) works the same way, with a demo password sent separately.
 
 ## Accounts
 
