@@ -285,6 +285,18 @@ describe('Decision support and reporting', () => {
 });
 
 describe('Resilience', () => {
+  it('does not blame sensors for an outage of the platform itself', async () => {
+    const serial = 'OV-F2Z2-AT';
+    await send(reading(serial, 20));
+    await h.db.query(
+      'UPDATE devices SET last_seen_at = DATE_SUB(last_seen_at, INTERVAL 90 SECOND) WHERE serial = ?',
+      [serial],
+    );
+    await monitor.tick(false); // What the scheduler does during the grace period that follows an outage.
+    expect((await device(serial)).status).toBe('online');
+    expect(await activeOn(serial)).toHaveLength(0);
+  });
+
   it('answers readiness from MySQL and liveness without it', async () => {
     await h.http().get('/api/health/ready').expect(200);
     const query = jest.spyOn(h.db, 'query').mockRejectedValueOnce(new Error('down'));

@@ -6,7 +6,7 @@ const base = {
   transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json', diagnostics: false }] },
 };
 module.exports = {
-  collectCoverageFrom: ['src/**/*.ts', '!src/main.ts', '!src/openapi.ts', '!src/database/cli.ts', '!src/simulator/main.ts'],
+  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.spec.ts', '!src/main.ts', '!src/openapi.ts', '!src/database/cli.ts', '!src/simulator/main.ts'],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'text-summary', 'json-summary', 'lcov'],
   testTimeout: 30000,

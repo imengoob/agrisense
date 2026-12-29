@@ -129,13 +129,13 @@ test('farms: create, then archive after a confirmation', async ({ page }) => {
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Location').fill('Mareth, Gabès');
   await page.getByRole('dialog').getByRole('button', { name: 'Add farm' }).click();
-  await expect(page.getByRole('heading', { name })).toBeVisible();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Archive ${name}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name })).toBeVisible();
+  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Archive ${name}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Archive farm' }).click();
-  await expect(page.getByRole('heading', { name })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0);
 });
 
 test('analytics: the report labels savings as estimates and exports CSV', async ({ page }) => {

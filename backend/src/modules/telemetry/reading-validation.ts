@@ -1,7 +1,6 @@
 import { Metric, METRIC_SPECS } from '../../common/enums';
 
 export type RejectionReason =
-  | 'MALFORMED'
   | 'UNKNOWN_DEVICE'
   | 'DEVICE_DISABLED'
   | 'METRIC_MISMATCH'
