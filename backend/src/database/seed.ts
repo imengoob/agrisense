@@ -56,10 +56,10 @@ const ORGANIZATIONS: OrgSeed[] = [
     operator: 'Sami Trabelsi',
     dryBelow: 18,
     crops: [
-      ['Date palm', 'Deglet Nour', 22, 34, 90],
-      ['Pomegranate', 'Gabsi', 20, 32, 60],
-      ['Tomato', 'Cherry', 26, 38, 40],
-      ['Pepper', 'Baklouti', 28, 40, 35],
+      ['Date palm', 'Deglet Nour', 22, 34, 60],
+      ['Pomegranate', 'Gabsi', 20, 32, 45],
+      ['Tomato', 'Cherry', 26, 38, 30],
+      ['Pepper', 'Baklouti', 28, 40, 25],
     ],
     farms: [
       {
@@ -120,8 +120,8 @@ const ORGANIZATIONS: OrgSeed[] = [
     operator: 'Nour Ben Ali',
     dryBelow: 11,
     crops: [
-      ['Olive', 'Chemlali', 14, 26, 80],
-      ['Almond', 'Achaak', 16, 28, 70],
+      ['Olive', 'Chemlali', 14, 26, 50],
+      ['Almond', 'Achaak', 16, 28, 50],
     ],
     farms: [
       {
