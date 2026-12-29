@@ -62,6 +62,7 @@ type Config = ConfigService<Env, true>;
           DB_PASSWORD: config.get('DB_PASSWORD', { infer: true }),
           DB_NAME: config.get('DB_NAME', { infer: true }),
           DB_POOL_SIZE: config.get('DB_POOL_SIZE', { infer: true }),
+          DB_SSL: config.get('DB_SSL', { infer: true }),
         }),
         retryAttempts: 30,
         retryDelay: 2000,

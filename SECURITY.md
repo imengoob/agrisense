@@ -49,7 +49,7 @@ Records configuration changes, incident actions, sign-ins, failed sign-ins, expo
 
 ## Network
 
-- MySQL is never public. Locally it sits on a Docker network without outside access, attached to the API only. On Railway it only has a private address in the project.
+- MySQL is never public. Locally it sits on a Docker network without outside access, attached to the API only. On Railway it only has a private address in the project, and the API connects with TLS. The certificate is signed by MySQL itself, so its identity is not verified.
 - In production, only the web server has a public address, over HTTPS. Railway manages the certificate. On your own server, only ports 22, 80 and 443 are open and Caddy does the same.
 - Containers of the API and the web server do not run as root.
 

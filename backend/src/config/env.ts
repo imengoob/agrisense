@@ -26,6 +26,8 @@ export class Env {
   @IsString() @IsNotEmpty() DB_PASSWORD: string;
   @IsString() @IsNotEmpty() DB_NAME: string;
   @IsInt() @Min(1) DB_POOL_SIZE: number = 15;
+  /** Encrypts the connection to MySQL. MySQL signs its own certificate, so the identity is not verified. */
+  @Transform(toBool) @IsBoolean() DB_SSL: boolean = false;
 
   @IsString() @MinLength(32) JWT_SECRET: string;
   @IsInt() @Min(60) ACCESS_TOKEN_TTL_SEC: number = 900;
@@ -58,7 +60,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   const present = Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== ''));
   const env = plainToInstance(Env, present, { enableImplicitConversion: true, exposeDefaultValues: true });
   // Implicit conversion turns the string "false" into true, so booleans are re-read explicitly.
-  for (const key of ['COOKIE_SECURE', 'RUN_MIGRATIONS', 'SEED_DEMO_DATA'] as const) {
+  for (const key of ['DB_SSL', 'COOKIE_SECURE', 'RUN_MIGRATIONS', 'SEED_DEMO_DATA'] as const) {
     if (present[key] !== undefined) env[key] = toBool({ value: present[key] });
   }
   const errors = validateSync(env, { skipMissingProperties: false });

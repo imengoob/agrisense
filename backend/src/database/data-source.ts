@@ -34,7 +34,10 @@ export const ENTITIES = [
   AuditLog,
 ];
 
-type DatabaseEnv = Pick<Env, 'DB_HOST' | 'DB_PORT' | 'DB_USER' | 'DB_PASSWORD' | 'DB_NAME' | 'DB_POOL_SIZE'>;
+type DatabaseEnv = Pick<
+  Env,
+  'DB_HOST' | 'DB_PORT' | 'DB_USER' | 'DB_PASSWORD' | 'DB_NAME' | 'DB_POOL_SIZE' | 'DB_SSL'
+>;
 
 export function dataSourceOptions(env: DatabaseEnv): DataSourceOptions {
   return {
@@ -53,6 +56,7 @@ export function dataSourceOptions(env: DatabaseEnv): DataSourceOptions {
     timezone: 'Z',
     charset: 'utf8mb4',
     poolSize: env.DB_POOL_SIZE,
+    ssl: env.DB_SSL ? { rejectUnauthorized: false } : undefined,
     extra: { decimalNumbers: true, connectTimeout: 10_000, enableKeepAlive: true },
   };
 }

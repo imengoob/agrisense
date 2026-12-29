@@ -42,6 +42,7 @@ If port 8080 or 3000 is taken, change `WEB_PORT` or `API_PORT` in `.env`.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | | MySQL connection. Compose sets the host itself |
+| `DB_SSL` | false | Encrypts the connection to MySQL. Required when the server does not accept passwords in clear connections |
 | `JWT_SECRET` | | Signs access tokens, 32 characters or more |
 | `ACCESS_TOKEN_TTL_SEC` `REFRESH_TOKEN_TTL_SEC` | 900, 604800 | Session lifetimes |
 | `COOKIE_SECURE` | false | Must be `true` behind HTTPS |

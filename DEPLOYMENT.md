@@ -75,6 +75,7 @@ The first choice was a virtual machine with Azure for Students, but the school a
    DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
    DB_NAME=${{MySQL.MYSQLDATABASE}}
    DB_POOL_SIZE=8
+   DB_SSL=true
    COOKIE_SECURE=true
    TRUST_PROXY_HOPS=2
    SEED_DEMO_DATA=true
