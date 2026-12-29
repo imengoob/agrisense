@@ -44,7 +44,7 @@ jobs:
         working-directory: frontend/demo-out
         run: |
           ffprobe -v error -show_entries format=duration,size -of default=nw=1 agrisense-demo.mp4
-          ffmpeg -loglevel error -i agrisense-demo.mp4 -vf 'fps=1/6,scale=480:-1,tile=6x8' -frames:v 1 contact-sheet.jpg
+          ffmpeg -loglevel error -i agrisense-demo.mp4 -vf 'fps=1/5,scale=480:-1,tile=6x10' -frames:v 1 contact-sheet.jpg
       - name: Publish
         if: always()
         working-directory: frontend/demo-out

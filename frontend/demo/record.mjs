@@ -83,14 +83,14 @@ async function say(text) {
       bar = document.createElement('div');
       bar.id = 'demo-caption';
       bar.style.cssText =
-        'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;max-width:980px;' +
+        'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:2147483647;max-width:980px;' +
         'width:max-content;padding:13px 24px;background:#052E16;color:#fff;border:2px solid #22C55E;border-radius:8px;' +
         'font:600 19px/1.4 "Manrope Variable",Inter,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 24px #0006';
       document.body.append(bar);
     }
     bar.textContent = value;
   }, text);
-  await pause(Math.max(3.2, text.split(' ').length * 0.36));
+  await pause(Math.max(4.5, text.split(' ').length * 0.48));
 }
 
 /** Circles an element, so that the viewer sees what is about to be used. */
@@ -119,6 +119,7 @@ async function card(title, lines, images = []) {
       flex-direction:column;justify-content:center;gap:12px;font-family:Manrope,Inter,sans-serif}
     h1{font-size:54px;margin:0} p{font-size:23px;margin:0;color:#D4A373} div{display:flex;gap:28px;align-items:flex-start}
     img{height:400px;border-radius:8px}</style><h1>${title}</h1>${lines.map((l) => `<p>${l}</p>`).join('')}<div>${pictures}</div>`);
+  await pause(1.5); // Lets the page be painted before the camera starts.
 }
 
 // --- The application -------------------------------------------------------------------------------------
@@ -160,7 +161,9 @@ async function record() {
       'The dashed lines are the optimal band of the crop. All values come from MySQL and from live sensors.',
     );
     await click(menu('Live'));
-    await say('33 virtual sensors send readings: soil, air, humidity, water flow and reservoir level.');
+    await say(
+      '33 virtual sensors, in two organizations, send readings: soil, air, humidity, water flow and reservoir level.',
+    );
   });
 
   await menu('Devices').click();
@@ -182,7 +185,7 @@ async function record() {
       .waitFor({ timeout: 180_000 });
     cut(6);
     await pause(2);
-    await say('A rule was broken: one incident is opened, even if hundreds of bad readings follow.');
+    await say('A rule was broken: one incident is opened for this sensor, even if many bad readings follow.');
   });
 
   await menu('Devices').click();
@@ -301,8 +304,12 @@ async function record() {
   await pause(2);
   await scene('live-site', async () => {
     await say('The application is live on Railway, over HTTPS. MySQL is not reachable from the Internet.');
-    await page.goto(`${LIVE_URL}/api/docs`);
-    await page.locator('.opblock').first().waitFor();
+  });
+
+  await page.goto(`${LIVE_URL}/api/docs`);
+  await page.locator('.opblock').first().waitFor();
+  await pause(2);
+  await scene('api-docs', async () => {
     await say('Every endpoint is documented with OpenAPI: access, parameters, examples and errors.');
     await page.mouse.move(600, 300);
     for (let i = 0; i < 12; i++) (await page.mouse.wheel(0, 90), await pause(0.15));
