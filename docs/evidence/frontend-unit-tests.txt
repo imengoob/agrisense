@@ -1,0 +1,23 @@
+ RUN  v4.1.12 /home/claude/agrisense/frontend
+
+ ✓  agrisense-web  src/app/shared/form-dialog.spec.ts > FormDialog > does not submit an incomplete form, and says what is missing 84ms
+ ✓  agrisense-web  src/app/shared/form-dialog.spec.ts > FormDialog > leaves hidden fields out of the submitted value 18ms
+ ✓  agrisense-web  src/app/shared/form-dialog.spec.ts > FormDialog > shows a server-side error next to its field 14ms
+ ✓  agrisense-web  src/app/core/http.spec.ts > authInterceptor > renews an expired token once for parallel requests, then replays them 11ms
+ ✓  agrisense-web  src/app/core/http.spec.ts > authInterceptor > signs out when the session cannot be renewed 10ms
+ ✓  agrisense-web  src/app/core/http.spec.ts > authInterceptor > sends the organization chosen by an administrator 2ms
+ ✓  agrisense-web  src/app/core/http.spec.ts > error messages > tells the user what to do, and never shows raw errors 0ms
+ ✓  agrisense-web  src/app/core/http.spec.ts > error messages > maps validation details to fields 0ms
+ ✓  agrisense-web  src/app/core/labels.spec.ts > labels > judges moisture against the band of the crop, bounds included 1ms
+ ✓  agrisense-web  src/app/core/labels.spec.ts > labels > reads rules as sentences 0ms
+ ✓  agrisense-web  src/app/core/labels.spec.ts > labels > sums up the fields in one sentence 0ms
+ ✓  agrisense-web  src/app/core/labels.spec.ts > labels > formats durations and ages 0ms
+ ✓  agrisense-web  src/app/shared/trend.spec.ts > draws an outage as a gap, not as a line 1ms
+ ✓  agrisense-web  src/app/core/loader.spec.ts > Loader > ignores a slow response that a newer request replaced 0ms
+ ✓  agrisense-web  src/app/core/loader.spec.ts > Loader > keeps the previous data visible when a refresh fails 0ms
+
+ Test Files  5 passed (5)
+      Tests  15 passed (15)
+   Start at  01:40:48
+   Duration  1.02s (transform 124ms, setup 177ms, import 199ms, tests 144ms, environment 404ms)
+

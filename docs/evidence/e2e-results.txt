@@ -1,0 +1,19 @@
+
+Running 14 tests using 1 worker
+
+  ✓   1 e2e/quality.spec.ts:27:3 › responsive at 360 px: no page scrolls sideways (5.2s)
+  ✓   2 e2e/quality.spec.ts:27:3 › responsive at 768 px: no page scrolls sideways (4.8s)
+  ✓   3 e2e/quality.spec.ts:27:3 › responsive at 1280 px: no page scrolls sideways (5.2s)
+  ✓   4 e2e/quality.spec.ts:44:1 › accessibility: no WCAG A or AA violation on any page (8.6s)
+  ✓   5 e2e/quality.spec.ts:65:1 › keyboard: skip link, visible focus, and a dialog that closes with Escape (933ms)
+  ✓   6 e2e/workflows.spec.ts:7:1 › signing in: errors are explained, the session survives a reload and ends at sign-out (1.3s)
+  ✓   7 e2e/workflows.spec.ts:31:1 › roles: an operator sees no administration, even by address (892ms)
+  ✓   8 e2e/workflows.spec.ts:43:1 › tenant isolation: the address of a zone of another organization shows nothing (1.3s)
+  ✓   9 e2e/workflows.spec.ts:58:1 › abnormal readings: an incident appears live, then is acknowledged, assigned and resolved (34.8s)
+  ✓  10 e2e/workflows.spec.ts:91:1 › disconnected sensor: it turns offline, raises an alert, and recovers (1.5m)
+  ✓  11 e2e/workflows.spec.ts:102:1 › live monitoring: values change without a reload (4.6s)
+  ✓  12 e2e/workflows.spec.ts:110:1 › rules: invalid thresholds are refused, valid ones are saved (1.0s)
+  ✓  13 e2e/workflows.spec.ts:124:1 › farms: create, then archive after a confirmation (1.1s)
+  ✓  14 e2e/workflows.spec.ts:141:1 › analytics: the report labels savings as estimates and exports CSV (1.4s)
+
+  14 passed (2.7m)
