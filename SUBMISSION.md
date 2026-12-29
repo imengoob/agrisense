@@ -6,7 +6,7 @@ Where to find the proof of each requirement of the brief.
 
 | | |
 | --- | --- |
-| Video (4 min) | [docs/demo-video.mp4](docs/demo-video.mp4) |
+| Video (3 min 40) | [Watch](https://agrisense-web-production-d88e057d.up.railway.app/demo-video.mp4), or [the file](frontend/public/demo-video.mp4) |
 | Live application | https://agrisense-web-production-d88e057d.up.railway.app |
 | API documentation | https://agrisense-web-production-d88e057d.up.railway.app/api/docs |
 | Pipeline runs | https://github.com/imengoob/agrisense/actions |
