@@ -48,9 +48,15 @@ In English: I add nothing and do nothing. I told you to do everything; I only te
 
 Result: the AI configured the Railway project, wrote `backend/src/hosted.ts`, `scripts/release.sh` and `scripts/wait-version.sh`, connected the pipeline without any secret to enter, and updated the documentation.
 
-### Later prompts
+### 4. Completing the submission
 
-Add each later prompt here, with the same details.
+Same tool, model and date. The candidate attached the brief again and wrote (exact prompt):
+
+> Ok. Moi, je vais finir maintenant. Je vais l'envoyer maintenant. Donc, faire ce qui manque et donner ce qui est indicatif. يعني أعطيني شنو طالبين في البي دي اف. تحب تعطيك البي دي اف. دونك شنو طالبين في البي دي اف نعطيهم اللي طالبينه. كنت نحب زيدا نعطيهم حاجات أخرى مع اللي طالبينهم، يعني مش كان حاجات هاكي نزيدهم حاجات أخرى هيك كومسي باش نبين واو وكل شيء نبين واو. دونك لازم نبين روحي، لازمهم خاطر يقبلوني في ستاج هذا. دونك تري امبورطون لازم نعطيهم حاجات أكثر. ودونك قولي وين نبعث لهم وشنو نبعث لهم، نعرفش شنو ما طالبينهم. ميبي جيت هاب، ميبي سيت جو سي با دونك دو كابتور دو بي دي اف، جو سي با moi c'est quoi il est nécessaire à donner. Donc
+
+In English: I am finishing and sending it now. Do what is missing according to the PDF, add more than what is asked, and tell me what to send and where.
+
+Result: the AI compared the project with the brief, wrote [SUBMISSION.md](SUBMISSION.md) and the script that films the demonstration video (`frontend/demo/record.mjs`), including its captions.
 
 ## Contribution
 
@@ -84,11 +90,11 @@ Not verified by the AI: the Azure script. See [LIMITATIONS.md](LIMITATIONS.md).
 
 ## Review by the candidate
 
-To be completed by the candidate before submission. Nothing had been changed by hand when this file was generated.
+On 29 December 2026, no file had been changed by hand. The table lists what the candidate read, ran or changed.
 
 | Date | What was read, run or changed | Files or commit |
 | --- | --- | --- |
-| | | |
+| None recorded yet | | |
 
 ## Known limits of AI-generated work
 

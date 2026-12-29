@@ -1,13 +1,5 @@
 # Limitations
 
-## Pending at the time of writing
-
-To be updated once done.
-
-| Item | State |
-| --- | --- |
-| Demonstration video | To record |
-
 ## Not included
 
 - Password recovery by email, second factor, and email or SMS notifications. Alerts appear in the application.
