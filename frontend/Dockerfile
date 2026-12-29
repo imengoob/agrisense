@@ -13,9 +13,11 @@ RUN npm run build
 FROM ${NGINX_IMAGE}
 # The base image is rebuilt less often than nginx publishes security fixes: install them here.
 # nginx comes from its own signed repository, everything else from Alpine.
+# The optional modules are unused, and pinned to the older nginx.
 ARG NGINX_VERSION=1.30.9-r1
 USER root
-RUN apk upgrade --no-cache \
+RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+  && apk upgrade --no-cache \
   && apk add --no-cache -X "https://nginx.org/packages/alpine/v$(cut -d. -f1,2 /etc/alpine-release)/main" "nginx=${NGINX_VERSION}" \
   && nginx -v
 USER 101
