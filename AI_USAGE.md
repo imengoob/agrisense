@@ -42,7 +42,7 @@ In English: I don't know what you are talking about, but please do everything.
 
 When asked to enter two secret values, the candidate answered:
 
-> Non, je n'ajoute rien. Je fais rien. Juste I trust you. قلت لك اعملي كل شيء، أنا نحب نعمل شي حتى نعمل لا extraire للزيب. Je fais rien. Juste je texte avec toi, c'est tout.
+> Non, je n'ajoute rien. Je fais rien. Juste I trust you. قلت لك اعملي كل شيء، أنا نحب نعمل شي حتى نعمل لا extraire [mot retiré]. Je fais rien. Juste je texte avec toi, c'est tout.
 
 In English: I add nothing and do nothing. I told you to do everything; I only text with you.
 
